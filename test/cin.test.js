@@ -147,3 +147,29 @@ test("handles very long input quickly", () => {
   readList("A".repeat(500000));
   assert.ok(Date.now() - start < 2000);
 });
+
+test("accepts every real CIN in real-cins.txt", () => {
+  const cins = require("node:fs").readFileSync(require("node:path").join(__dirname, "real-cins.txt"), "utf8").trim().split(/\s+/);
+  for (const cin of cins) {
+    const r = read(cin);
+    assert.equal(r.status, "valid", `${cin}: ${r.errors.concat(r.warnings).join(" ")}`);
+    assert.equal(r.facts.year, cin.slice(8, 12));
+  }
+});
+
+test("damaged numbers never crash, and always get a reason and a sound suggestion", () => {
+  const good = ["L17110MH1973PLC019786", "U72900KA2010PTC086596", "ACW-0885"];
+  const characters = [..."ABCILOPSUXZ0123589-# .", "М"];
+  for (const id of good) {
+    for (let i = 0; i <= id.length; i += 1) {
+      const variants = [id.slice(0, i) + id.slice(i + 1), id.slice(0, i)];
+      for (const ch of characters) variants.push(id.slice(0, i) + ch + id.slice(i + 1), id.slice(0, i) + ch + id.slice(i));
+      for (const text of variants) {
+        const r = read(text);
+        if (r.status === "invalid") assert.ok(r.errors.length > 0, text);
+        else assert.match(r.id, /^([LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}|[A-Z]{3}-\d{4})$/, text);
+        if (r.suggestion) assert.notEqual(read(r.suggestion).status, "invalid", text);
+      }
+    }
+  }
+});

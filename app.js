@@ -225,7 +225,7 @@
 
   function showOutput() {
     $("output").focus({ preventScroll: true });
-    if (window.matchMedia("(max-width: 1000px)").matches) $("output").scrollIntoView();
+    if (window.matchMedia("(max-width: 1120px)").matches) $("output").scrollIntoView();
   }
 
   function tableRows() {
