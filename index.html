@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIN and LLPIN checker</title>
+  <meta name="description" content="Paste a list of CINs and LLPINs. See which are valid, what each one means, and what is wrong with the rest.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./">CIN checker</a>
+      <a class="top-link" href="https://www.filesure.in/">Search companies on FileSure</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Check a list of CINs and LLPINs</h1>
+      <p>Paste your numbers to see what each one says about the company, and what to fix in the ones that are wrong.</p>
+    </div>
+
+    <div class="tool">
+      <section class="entry" aria-label="Your list">
+        <div class="entry-head">
+          <label for="list">Your numbers, one per line</label>
+          <button type="button" class="text-button" id="clear" hidden>Clear</button>
+        </div>
+        <textarea id="list" rows="9" spellcheck="false" autocomplete="off" autocapitalize="characters" autocorrect="off"
+          placeholder="L17110MH1973PLC019786&#10;AAA-1234" aria-describedby="privacy"></textarea>
+        <div class="entry-actions">
+          <button type="button" class="button primary" id="check">Check numbers</button>
+          <button type="button" class="button" id="example">Try an example</button>
+        </div>
+        <p class="hint" id="privacy">Your list stays in this browser. Nothing is uploaded.</p>
+      </section>
+
+      <section class="output" id="output" aria-label="Results" tabindex="-1">
+        <p class="sr-only" id="announce" role="status"></p>
+
+        <div id="guide" class="guide">
+          <h2 id="guide-title">How to read a CIN</h2>
+          <p id="guide-text">Every company number is six facts in a row. This one belongs to Reliance Industries.</p>
+          <ol class="specimen" aria-label="L17110MH1973PLC019786, part by part">
+            <li><code>L</code><span><b>Listed</b>U means unlisted</span></li>
+            <li><code>17110</code><span><b>Industry code</b>Set at registration</span></li>
+            <li><code>MH</code><span><b>Maharashtra</b>State it is registered in</span></li>
+            <li><code>1973</code><span><b>Year</b>When it was incorporated</span></li>
+            <li><code>PLC</code><span><b>Public company</b>PTC means private</span></li>
+            <li><code>019786</code><span><b>Registration number</b>Given by the registrar</span></li>
+          </ol>
+          <p class="guide-llp"><code>AAA-1234</code> An LLPIN is shorter: three letters and four digits. It identifies an LLP but does not carry its state or year.</p>
+        </div>
+
+        <div id="results" hidden>
+          <div class="summary">
+            <h2 id="headline"></h2>
+            <div class="summary-actions">
+              <button type="button" class="text-button" id="copy">Copy table</button>
+              <button type="button" class="text-button" id="download">Download CSV</button>
+            </div>
+          </div>
+          <div class="filters" id="filters" role="group" aria-label="Show"></div>
+          <p class="notice" id="notice" hidden></p>
+          <ul class="list" id="rows"></ul>
+          <button type="button" class="button more" id="more" hidden></button>
+          <p class="hint">Valid means the number is correctly formed. To see whether the company exists and is active, open its record.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Built by Bhuvan as a take-home project for FileSure. Not an official FileSure page.</p>
+  </footer>
+
+  <script src="cin.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
