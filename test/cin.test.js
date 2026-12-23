@@ -173,3 +173,32 @@ test("damaged numbers never crash, and always get a reason and a sound suggestio
     }
   }
 });
+
+test("accepts the state codes introduced in February 2026", () => {
+  const real = {
+    U47594DC2026PTC472736: "Delhi", U28192MR2026PTC473804: "Maharashtra",
+    U46620ME2026PTC474997: "Maharashtra", U28161UW2026PTC261469: "Uttar Pradesh",
+    U29100WR2026PTC296990: "West Bengal",
+  };
+  for (const [cin, state] of Object.entries(real)) assert.equal(facts(cin).state, state, cin);
+});
+
+test("explains numbers that are cut off, shifted or have one character too many", () => {
+  assert.match(errors("L17110MH19"), /Has 10 characters.*stops at the year/);
+  assert.match(errors("L17110MH1973PL"), /company type/);
+  assert.match(errors("L17110MH1973PLC"), /registration number is missing/);
+  assert.match(errors("U7290KA20100PTC086596"), /industry code has 4 digits.*year has 5 digits/);
+  const extra = read("L17110MH1973PLC019786X");
+  assert.match(extra.errors.join(" "), /Character 22, “X”, doesn’t belong/);
+  assert.equal(extra.suggestion, "L17110MH1973PLC019786");
+  assert.equal(read("L17110MH1973PLC_019786").suggestion, "L17110MH1973PLC019786");
+  assert.equal(read("L17110MH1973PLC0197866").suggestion, null); // which digit is extra? unknown
+});
+
+test("an LLPIN with the wrong separator gets the right one", () => {
+  for (const text of ["AAA_1234", "AAA.1234", "AAA/1234"]) {
+    const r = readList(text).results[0];
+    assert.equal(r.status, "invalid", text);
+    assert.equal(r.suggestion, "AAA-1234", text);
+  }
+});

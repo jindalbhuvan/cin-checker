@@ -3,8 +3,6 @@
 Paste a list of CINs and LLPINs. See which are valid, what each one means, and exactly what is wrong with the rest.
 
 **Live page:** https://jindalbhuvan.github.io/cin-checker/
-**AI chats:** add your link here
-**Video:** add your link here
 
 Plain HTML, CSS and JavaScript. No build step, no dependencies, no server.
 
@@ -36,7 +34,7 @@ node --test
 
 ## Decisions worth knowing
 
-- **State codes come from real CINs**, not number-plate lists. Ladakh is `LH`, Chhattisgarh is `CT`. Odisha, Telangana and Uttarakhand each have two codes in use. `TZ` is Tamil Nadu (Coimbatore registrar) and `PN` is Maharashtra (Pune registrar).
+- **State codes come from real CINs**, not number-plate lists. Ladakh is `LH`, Chhattisgarh is `CT`. Odisha, Telangana and Uttarakhand each have two codes in use. `TZ` is Tamil Nadu (Coimbatore registrar) and `PN` is Maharashtra (Pune registrar). `DC`, `ME`, `MR`, `UW` and `WR` came into use on 16 February 2026, when four registrar offices were split. Each was checked against a real company.
 - **"Valid" means correctly formed.** It does not prove the company exists. There is no check digit in a CIN, so the page links to the FileSure record instead.
 - **Some numbers are "to check".** A listed private company, or an LLPIN series that has probably not been issued yet, fits the format but looks wrong.
 - **No industry name is shown.** The same code means different things in different editions of the industry list: 17 was textiles in 2004 and is paper in 2008.

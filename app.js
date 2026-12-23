@@ -78,7 +78,7 @@
     const items = [
       ["Kind", kind],
       ["Type", facts.type],
-      ["Listing", facts.listing, "", isLlp],
+      ["Listing", facts.listing],
       ["State", facts.state, facts.stateNote, isLlp],
       ["Incorporated", facts.year, "", isLlp],
     ];

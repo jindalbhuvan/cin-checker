@@ -25,10 +25,16 @@
     RJ: "Rajasthan", SK: "Sikkim", TG: "Telangana", TN: "Tamil Nadu", TR: "Tripura",
     TS: "Telangana", TZ: "Tamil Nadu", UP: "Uttar Pradesh",
     UR: "Uttarakhand", UT: "Uttarakhand", WB: "West Bengal",
+    // New registrar offices, used in CINs since 16 February 2026
+    DC: "Delhi", ME: "Maharashtra", MR: "Maharashtra", UW: "Uttar Pradesh", WR: "West Bengal",
   };
 
-  // Two registrar offices have their own code inside a state.
-  const STATE_NOTES = { PN: "Pune registrar", TZ: "Coimbatore registrar" };
+  // Some registrar offices have their own code inside a state.
+  const STATE_NOTES = {
+    PN: "Pune registrar", TZ: "Coimbatore registrar", DC: "Delhi-II registrar",
+    ME: "Nagpur registrar", MR: "Mumbai-II registrar", UW: "Uttar Pradesh-II registrar",
+    WR: "Kolkata-II registrar",
+  };
 
   // Codes people expect from number plates and elsewhere, and what CINs use instead.
   const STATE_FIXES = { CG: "CT", LA: "LH", UK: "UT" };
@@ -179,6 +185,7 @@
   }
 
   function checkRegistration(p) {
+    if (!p) return "The registration number is missing. It needs 6 digits.";
     if (p.length !== 6) return `The registration number has ${count(p.length, "digit")}. It needs 6.`;
     return p === "000000" ? "The registration number can’t be all zeros." : null;
   }
@@ -240,6 +247,28 @@
     return invalid(value, "Company", errors, pieces, suggestCin(parts));
   }
 
+  // A CIN that is right so far but ends early, such as L17110MH19.
+  function describeCutOff(value) {
+    const rightSoFar = value.length < CIN_LENGTH && !compareWithPattern(value, CIN_PATTERN).problems.length;
+    if (!rightSoFar) return null;
+    const names = ["first letter", "industry code", "state code", "year", "company type", "registration number"];
+    const at = splitParts(value).findIndex((part, i) => part.length < PART_SIZES[i]);
+    return `It stops at the ${names[at]}. Copy the whole number again.`;
+  }
+
+  // One character too many. Only reported if removing it leaves exactly one possible valid CIN.
+  function findExtraCharacter(chars) {
+    if (chars.length !== CIN_LENGTH + 1) return null;
+    const options = new Map();
+    chars.forEach((_, index) => {
+      const fixed = chars.filter((_, i) => i !== index).join("");
+      if (CIN_SHAPE.test(fixed) && splitParts(fixed).every((part, i) => PART_CHECKS[i](part) === null)) options.set(fixed, index);
+    });
+    if (options.size !== 1) return null;
+    const [[fixed, index]] = options;
+    return { fixed, index };
+  }
+
   function readCin(value) {
     const chars = [...value];
     const lengthError = chars.length === CIN_LENGTH ? null : `Has ${count(chars.length, "character")}. A CIN has ${CIN_LENGTH}.`;
@@ -248,7 +277,10 @@
 
     if (!lengthError) {
       const { problems, fixed } = compareWithPattern(value, CIN_PATTERN);
-      if (problems.length <= 3 || !splitLoosely(value)) {
+      // Two or more characters with no likely replacement usually means digits slid from
+      // one part into another, so naming the parts explains it better than positions do.
+      const slid = problems.length > 1 && problems.some((p) => !p.better);
+      if ((problems.length <= 3 && !slid) || !splitLoosely(value)) {
         const errors = problems.slice(0, 4).map(describeProblem);
         if (problems.length > 4) errors.push(`${count(problems.length - 4, "more character")} also out of place.`);
         const bad = new Set(problems.map((p) => p.index));
@@ -268,6 +300,15 @@
 
     const parts = splitLoosely(value);
     if (parts) return resultFromParts(value, parts, lengthError);
+
+    const stopped = describeCutOff(value);
+    if (stopped) return invalid(value, "Company", [lengthError, stopped]);
+
+    const extra = findExtraCharacter(chars);
+    if (extra) {
+      return invalid(value, "Company", [lengthError, `Character ${extra.index + 1}, “${chars[extra.index]}”, doesn’t belong. Remove it.`],
+        markCharacters(value, new Set([extra.index])), extra.fixed);
+    }
 
     const strange = new Set(chars.flatMap((ch, i) => (isLetter(ch) || isDigit(ch) ? [] : [i])));
     const errors = [lengthError];
@@ -304,7 +345,7 @@
       pieces: [{ text: value.slice(0, 3), bad: false }, { text: "-" + value.slice(3), bad: false }],
       errors: [], warnings, notes: [], suggestion: null,
       facts: {
-        type: "Limited liability partnership", typeCode: "", listing: "LLPs can’t be listed",
+        type: "Limited liability partnership", typeCode: "", listing: "Unlisted",
         state: "Not in an LLPIN", stateNote: "", year: "Not in an LLPIN",
       },
     };
@@ -347,6 +388,14 @@
 
     const other = OTHER_NUMBERS.find(([shape]) => shape.test(value));
     if (other) return invalid(value, null, [other[1]]);
+
+    // The right letters and digits, but joined by something other than a hyphen
+    const joined = value.match(/^([A-Z]{3})([^A-Z\d]{1,3})(\d{4})$/);
+    if (joined) {
+      const [, letters, mark, digits] = joined;
+      return invalid(value, "LLP", [`Has “${mark}” in the middle. An LLPIN uses a hyphen.`],
+        [{ text: letters, bad: false }, { text: mark, bad: true }, { text: digits, bad: false }], `${letters}-${digits}`);
+    }
 
     const hasDigit = /\d/.test(value);
     const hasLetter = /[A-Z]/.test(value);
